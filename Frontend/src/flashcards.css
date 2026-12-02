@@ -1,0 +1,239 @@
+/* EduBloom flashcards: flipping card, colors and buttons */
+
+.fc-deck {
+  margin-top: 22px;
+  display: grid;
+  gap: 14px;
+}
+
+/* ---------- top row: counters and progress ---------- */
+.fc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fc-chip {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--violet-wash);
+  color: var(--violet-deep);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.fc-chip-green {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.fc-meter {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--violet-wash);
+  overflow: hidden;
+}
+.fc-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c5cf0, #2fb67c);
+  transition: width 0.4s ease;
+}
+
+/* ---------- the card ---------- */
+.fc-stage {
+  padding: 8px 4px 14px;
+}
+.fc-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  perspective: 1400px;
+  -webkit-tap-highlight-color: transparent;
+}
+.fc-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.fc-card.is-flipped .fc-inner {
+  transform: rotateY(180deg);
+}
+.fc-card:hover .fc-inner {
+  filter: brightness(1.02);
+}
+
+.fc-face {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 270px;
+  padding: 30px 26px;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 14px 30px rgba(69, 41, 196, 0.22), 0 3px 0 rgba(28, 27, 58, 0.08);
+}
+
+/* front: violet, for the question */
+.fc-front {
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.22), transparent 45%),
+    linear-gradient(145deg, #7c5cf0 0%, #4529c4 100%);
+}
+
+/* back: warm yellow, for the answer */
+.fc-back {
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.7), transparent 45%),
+    linear-gradient(145deg, #fff3a8 0%, #ffd84d 100%);
+  transform: rotateY(180deg);
+}
+
+.fc-tag {
+  padding: 3px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.22);
+}
+.fc-back .fc-tag {
+  background: rgba(28, 27, 58, 0.1);
+}
+
+.fc-text {
+  max-width: 34ch;
+  font-family: "Bricolage Grotesque", "Hind Madurai", system-ui, sans-serif;
+  font-size: clamp(1.3rem, 3.4vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.fc-back .fc-text {
+  font-family: "Hind Madurai", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.1rem, 2.8vw, 1.4rem);
+  line-height: 1.5;
+}
+
+.fc-flip {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.fc-page {
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(28, 27, 58, 0.12);
+}
+
+/* green badge when a card is marked as known */
+.fc-known {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 2;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--mint-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+.fc-card.is-known .fc-face {
+  box-shadow: 0 0 0 4px var(--ok), 0 14px 30px rgba(19, 122, 75, 0.25);
+}
+
+/* ---------- buttons ---------- */
+.fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.fc-btn {
+  padding: 10px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Bricolage Grotesque", "Hind Madurai", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+.fc-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--violet);
+}
+.fc-btn-main {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+.fc-btn-main:hover {
+  background: #0e6339;
+  border-color: #0e6339;
+}
+.fc-btn-warn {
+  background: #fff4cc;
+  border-color: #e8c34a;
+  color: #6b5200;
+}
+.fc-btn-warn:hover {
+  border-color: #d9a400;
+}
+
+/* ---------- all cards known ---------- */
+.fc-done {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 36px 20px;
+  text-align: center;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #d8f7e7, #b5eed0);
+  color: var(--mint-ink);
+  font-size: 1.2rem;
+}
+.fc-done-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  .fc-face {
+    min-height: 230px;
+    padding: 24px 18px;
+  }
+  .fc-actions > * {
+    flex: 1 1 42%;
+  }
+}
+
+/* ---------- people who prefer less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fc-inner {
+    transition: none;
+  }
+  .fc-meter i,
+  .fc-btn {
+    transition: none;
+  }
+}

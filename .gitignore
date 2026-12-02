@@ -1,0 +1,23 @@
+# Python virtual environments
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+
+# Environment secrets
+.env
+.env.*
+
+# Node dependencies
+node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Build files
+dist/
+build/
+
+__pycache__/
+*.py[cod]
