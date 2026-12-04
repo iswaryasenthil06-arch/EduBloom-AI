@@ -6,6 +6,7 @@ so it never appears in the code or in the browser.
 
 import json
 import os
+import re
 import time
 
 from dotenv import load_dotenv
@@ -309,7 +310,7 @@ def make_quiz(text, count=5, language="en"):
 def make_flashcards(text, count=10, language="en"):
     """Make study flashcards from study text (pages are labelled [Page N]).
 
-    Returns a list of dictionaries: front (a term or question), back (the answer), page.
+    Returns a list of dictionaries: front (a question), back (the answer), page.
     """
     language_name = LANGUAGES.get(language, LANGUAGES["en"])
     extra = ""
@@ -317,15 +318,25 @@ def make_flashcards(text, count=10, language="en"):
         extra = "Keep technical terms, names, dates and numbers in English letters and numbers. "
 
     prompt = (
-        f"Make exactly {count} flashcards to help a student remember the most important "
-        f"facts in the study text below. {extra}Write everything in {language_name}.\n\n"
+        f"Make exactly {count} high-quality flashcards from the study text below. "
+        f"{extra}Write everything in {language_name}.\n\n"
         "Return ONLY a JSON object (no markdown, no code fences) with exactly this shape:\n"
-        '{"cards": [ {"front": "a term or short question", "back": "the short answer", "page": 3} ]}\n\n'
-        "Rules:\n"
-        '- "front" is short (under 12 words). "back" is 1 or 2 short sentences.\n'
-        "- Cover important terms, definitions, rules, dates and numbers. Copy dates and numbers "
-        "exactly as written in the text. Do not repeat the same fact.\n"
-        '- "page" is the number from the [Page N] label where the fact appears, or null if unsure.\n\n'
+        '{"cards": [ {"front": "a clear question", "back": "the direct answer", "page": 3} ]}\n\n'
+        "Rules for the FRONT (the question):\n"
+        "- Each card tests exactly ONE fact.\n"
+        "- The question must make sense on its own, without seeing the text. Include the "
+        'context. Bad: "Last date?". Good: "What is the last date to apply for the post?".\n'
+        "- Keep it under 15 words.\n\n"
+        "Rules for the BACK (the answer):\n"
+        "- Start with the direct answer. Add at most one short sentence of explanation.\n"
+        "- Under 30 words. Copy dates, numbers, names and amounts exactly as written in the text.\n\n"
+        "Rules for choosing cards:\n"
+        "- Pick the facts a student is most likely to be tested on: definitions, key terms, "
+        "dates and deadlines, eligibility rules, numbers, steps and processes.\n"
+        "- Mix different kinds of facts. Skip trivial details. Never repeat the same fact.\n"
+        "- Use ONLY the text. Never add outside facts.\n"
+        '- "page" is the number from the [Page N] label where the fact appears. '
+        "Give a page for every card whenever you can.\n\n"
         "STUDY TEXT:\n"
         f"{text}"
     )
@@ -340,14 +351,31 @@ def make_flashcards(text, count=10, language="en"):
         data = None
     items = data.get("cards") if isinstance(data, dict) else data
 
+    # Only accept page numbers that really exist in the text we sent
+    allowed = {int(n) for n in re.findall(r"\[Page (\d+)\]", text)}
+
     cards = []
+    seen = set()
     for item in _items(items):
-        if isinstance(item, dict) and _text(item.get("front")) and _text(item.get("back")):
-            cards.append({
-                "front": _text(item["front"]),
-                "back": _text(item["back"]),
-                "page": _page(item.get("page")),
-            })
+        if not isinstance(item, dict):
+            continue
+        front = _text(item.get("front"))
+        back = _text(item.get("back"))
+        if not front or not back:
+            continue
+        key = front.lower()
+        if key in seen:  # skip repeated questions
+            continue
+        seen.add(key)
+        page = _page(item.get("page"))
+        cards.append({
+            "front": front,
+            "back": back,
+            "page": page if page in allowed else None,
+        })
     if not cards:
         raise AIError("The AI could not make flashcards this time. Please try again.", 502)
+
+    # Put the cards in page order, so studying follows the document
+    cards.sort(key=lambda c: (c["page"] is None, c["page"] or 0))
     return cards[:count]
